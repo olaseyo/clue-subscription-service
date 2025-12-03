@@ -1,0 +1,32 @@
+services:
+  app:
+    image: app/clue-subscription-api:latest
+    container_name: clue-subscriptions-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - dev.env
+    restart: always
+    ports:
+      - 8000:8000
+    depends_on:
+      - db
+    volumes:
+      - .:/app           # ✅ Sync local source into container
+      - /app/__pycache__ # ✅ Optional: prevents cache sync issues
+    entrypoint: ["sh", "-c", "chmod +x /app/*.sh && /app/start.sh"]
+  db:
+    image: mysql:latest
+    container_name: clue-subscriptions-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: subscriptions_wip
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+
+volumes:
+  mysql_data:
